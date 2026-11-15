@@ -1,0 +1,298 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-15T11:10:38.542Z",
+  "title": "Design System: 랜더스타임",
+  "extensions": {
+    "colorMeta": {
+      "landers-red": {
+        "role": "primary",
+        "displayName": "landers-red",
+        "tonalRamp": [
+          "oklch(25% 0.09 22)",
+          "oklch(35% 0.13 22)",
+          "oklch(45% 0.18 22)",
+          "oklch(53% 0.21 22)",
+          "oklch(63% 0.18 22)",
+          "oklch(74% 0.12 22)",
+          "oklch(85% 0.06 22)",
+          "oklch(95% 0.02 22)"
+        ]
+      },
+      "landers-red-light": {
+        "role": "primary",
+        "displayName": "landers-red-light",
+        "dark": "rgba(206, 14, 45, 0.15)"
+      },
+      "landers-gold": {
+        "role": "secondary",
+        "displayName": "landers-gold",
+        "tonalRamp": [
+          "oklch(30% 0.06 87)",
+          "oklch(42% 0.09 87)",
+          "oklch(55% 0.12 87)",
+          "oklch(68% 0.14 87)",
+          "oklch(83% 0.15 87)",
+          "oklch(88% 0.11 87)",
+          "oklch(93% 0.06 87)",
+          "oklch(97% 0.02 87)"
+        ]
+      },
+      "landers-gold-light": {
+        "role": "secondary",
+        "displayName": "landers-gold-light",
+        "dark": "rgba(240, 192, 64, 0.15)"
+      },
+      "bg": {
+        "role": "neutral",
+        "displayName": "bg",
+        "dark": "#0B0F1E"
+      },
+      "bg-soft": {
+        "role": "neutral",
+        "displayName": "bg-soft",
+        "dark": "#0F1729"
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "surface",
+        "dark": "#111827"
+      },
+      "surface2": {
+        "role": "neutral",
+        "displayName": "surface2",
+        "dark": "#1C2333"
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "border",
+        "dark": "#2D3748"
+      },
+      "border-strong": {
+        "role": "neutral",
+        "displayName": "border-strong",
+        "dark": "#4A5568"
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "text",
+        "dark": "#F0F4FF"
+      },
+      "text-dim": {
+        "role": "neutral",
+        "displayName": "text-dim",
+        "dark": "#94A3C4"
+      },
+      "text-muted": {
+        "role": "neutral",
+        "displayName": "text-muted",
+        "dark": "#7D8DAE"
+      },
+      "info": {
+        "role": "status",
+        "displayName": "info",
+        "dark": "#60A5FA"
+      },
+      "info-light": {
+        "role": "status",
+        "displayName": "info-light",
+        "dark": "rgba(59, 130, 246, 0.15)"
+      },
+      "success": {
+        "role": "status",
+        "displayName": "success",
+        "dark": "#4ADE80"
+      },
+      "success-light": {
+        "role": "status",
+        "displayName": "success-light",
+        "dark": "rgba(34, 197, 94, 0.15)"
+      },
+      "warning": {
+        "role": "status",
+        "displayName": "warning",
+        "dark": "#FB923C"
+      },
+      "warning-light": {
+        "role": "status",
+        "displayName": "warning-light",
+        "dark": "rgba(249, 115, 22, 0.15)"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "히어로 제목 한 곳. 48px → md 72px, 레드."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "섹션 제목, 앞에 이모지."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "카드 제목."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "카드 설명, 표."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "버튼, 칩, 안내 문구."
+      },
+      "clock": {
+        "displayName": "Clock",
+        "purpose": "서버 시각. 36 → 48 → 60px, 줄바꿈 없음."
+      },
+      "countdown": {
+        "displayName": "Countdown",
+        "purpose": "예매 오픈 카운트다운. 30 → 36px."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "각주, 배지 11px."
+      },
+      "micro": {
+        "displayName": "Micro",
+        "purpose": "표 보조 정보 10px. 하한."
+      }
+    },
+    "shadows": [
+      {
+        "name": "popover",
+        "value": "0 25px 50px -12px rgb(0 0 0 / 0.25)",
+        "purpose": "설정 팝오버, 모달."
+      },
+      {
+        "name": "badge-lift",
+        "value": "0 10px 15px -3px rgb(0 0 0 / 0.1)",
+        "purpose": "시계 위 알림 배지."
+      },
+      {
+        "name": "selected-glow",
+        "value": "0 4px 6px -1px rgb(206 14 45 / 0.25)",
+        "purpose": "선택된 레드 칩."
+      }
+    ],
+    "motion": [
+      {
+        "name": "fade-in-down",
+        "value": "0.5s ease-out, translateY(-12px) → 0",
+        "purpose": "히어로 제목 등장, 0.1s 간격."
+      },
+      {
+        "name": "color-transition",
+        "value": "150ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "버튼 호버 색 전환 (Tailwind transition-colors 기본값)."
+      },
+      {
+        "name": "confetti-fall",
+        "value": "3s ease-in",
+        "purpose": "11:00:00 도달 축하. reduced-motion 시 숨김."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "외부 예매 링크 등 주요 행동 하나.",
+      "html": "<a class=\"ds-btn-primary\" href=\"#\">예매하기 →</a>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 4px; background: var(--color-landers-red, #CE0E2D); color: #fff; padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; text-decoration: none; transition: background-color 150ms, color 150ms; } .ds-btn-primary:hover { background: var(--color-landers-gold, #F0C040); color: var(--color-text, #111827); } .ds-btn-primary:focus-visible { outline: 2px solid var(--color-landers-red, #CE0E2D); outline-offset: 2px; }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "보조 설정, 초기화.",
+      "html": "<button class=\"ds-btn-outline\">알람 설정</button>",
+      "css": ".ds-btn-outline { background: transparent; border: 1px solid var(--color-border, #E5E7EB); color: var(--color-text-dim, #6B7280); padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: all 150ms; } .ds-btn-outline:hover { border-color: var(--color-landers-red, #CE0E2D); color: var(--color-landers-red, #CE0E2D); } .ds-btn-outline:focus-visible { outline: 2px solid var(--color-landers-red, #CE0E2D); outline-offset: 2px; }"
+    },
+    {
+      "name": "Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "멤버십 등급, 필터 선택.",
+      "html": "<span class=\"ds-chip\">푸리</span> <span class=\"ds-chip ds-chip-on\">랜디</span>",
+      "css": ".ds-chip { display: inline-block; background: var(--color-surface2, #F3F4F6); color: var(--color-text-dim, #6B7280); padding: 2px 8px; border-radius: 9999px; font-size: 12px; font-weight: 500; } .ds-chip-on { background: var(--color-landers-red, #CE0E2D); color: #fff; box-shadow: 0 4px 6px -1px rgb(206 14 45 / 0.25); }"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "모든 섹션 내용의 기본 그릇.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-card-title\">🏟 정규 입장권 예매</div><p class=\"ds-card-body\">ticket.ssg.com에서 일반 예매를 진행합니다.</p></div>",
+      "css": ".ds-card { display: flex; flex-direction: column; gap: 8px; background: var(--color-surface, #fff); border: 1px solid var(--color-border, #E5E7EB); border-radius: 16px; padding: 20px; } .ds-card-title { font-size: 16px; font-weight: 600; color: var(--color-text, #111827); } .ds-card-body { margin: 0; font-size: 14px; color: var(--color-text-dim, #6B7280); }"
+    },
+    {
+      "name": "Section Heading",
+      "kind": "custom",
+      "description": "이모지 + Pretendard 900 24px 섹션 제목.",
+      "html": "<h2 class=\"ds-section-h\"><span>📅</span>2026 경기 일정</h2>",
+      "css": ".ds-section-h { margin: 0 0 16px; font-family: 'Pretendard Variable', Pretendard, sans-serif; font-size: 24px; font-weight: 900; color: var(--color-text, #111827); } .ds-section-h span { margin-right: 8px; }"
+    },
+    {
+      "name": "Server Clock Card",
+      "kind": "custom",
+      "refersTo": "clock-card-armed",
+      "description": "시그니처. 상태에 따라 테두리·바탕이 바뀌는 서버 시각 카드 (알람 설정 상태).",
+      "html": "<div class=\"ds-clock\"><div class=\"ds-clock-time\">10:59:58.<small>412</small></div><div class=\"ds-clock-cd\">00:00:01</div></div>",
+      "css": ".ds-clock { border: 1px solid var(--color-landers-gold, #F0C040); background: var(--color-landers-gold-light, #FFFBEB); border-radius: 16px; padding: 24px; text-align: center; } .ds-clock-time { font-family: 'Courier New', monospace; font-size: 48px; font-weight: 600; letter-spacing: -0.025em; color: var(--color-text, #111827); white-space: nowrap; } .ds-clock-time small { font-size: 0.6em; color: var(--color-text-dim, #6B7280); } .ds-clock-cd { margin-top: 12px; font-family: Orbitron, monospace; font-size: 36px; font-weight: 700; letter-spacing: 0.05em; font-variant-numeric: tabular-nums; color: var(--color-landers-red, #CE0E2D); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Easy-Use Companion (편한 예매 도우미)",
+    "overview": "랜더스타임은 팬 옆에서 조용히 일을 덜어 주는 도구다. 화면은 밝은 회백색 바탕 위에 흰 카드가 한 줄로 쌓이는 구조이고, 구단 레드와 골드는 행동해야 할 곳에만 쓴다. 예매 순간의 긴장은 시계 하나가 받아 주고, 나머지 섹션은 둥글고 부드러운 카드로 읽는 부담을 낮춘다.\n\n밀도는 중간 정도다. 정보가 많은 섹션(일정, 순위, 좌석)도 카드 안에서 작은 글자(14px·12px)와 넉넉한 여백으로 정리한다. 섹션 제목 앞 이모지가 길잡이 역할을 하며, 사이트의 친근한 말투를 시각적으로 보여 준다. 다크 모드에서는 바탕이 깊은 남색 계열로 바뀌고 레드·골드는 그대로 유지된다.",
+    "keyCharacteristics": [
+      "한 열(최대 896px) 세로 흐름, 섹션 간격 40px",
+      "흰 카드 + 1px 연한 테두리, 그림자 대신 테두리로 구분",
+      "크게 둥근 모서리(카드 16px, 히어로 24px), 칩과 배지는 완전한 알약형",
+      "레드는 주요 행동, 골드는 호버와 \"준비 완료\" 상태",
+      "시계 숫자만 모노스페이스와 큰 크기로 따로 다룸"
+    ],
+    "rules": [
+      {
+        "name": "The Two Voices Rule",
+        "body": "브랜드 강조색은 레드와 골드 둘뿐이다. info·success·warning은 상태를 알리는 배지·점·짧은 텍스트에만 쓰고, 버튼이나 장식에는 쓰지 않는다.",
+        "section": "colors"
+      },
+      {
+        "name": "The Token-Only Rule",
+        "body": "색은 반드시 위 토큰으로 쓴다. `bg-green-50`, `text-blue-500` 같은 Tailwind 기본 팔레트는 다크 모드에서 깨진다.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Clock Face Rule",
+        "body": "Orbitron은 카운트다운에만 쓴다. 모노스페이스는 서버 시각과 표의 숫자 열(순위표 경기·승·패, 승률)에만 쓰고, 문장 속 숫자(가격, 날짜)는 Pretendard로 쓴다.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-At-Rest Rule",
+        "body": "화면에 놓인 카드에는 그림자를 주지 않는다. 그림자는 다른 콘텐츠 위에 떠 있는 요소에만 쓴다.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do 색은 디자인 토큰으로만 지정한다(`bg-surface2`, `text-text-dim`).",
+      "Do 새 섹션은 `이모지 + Headline(24px, 900)` 제목, 그 아래 16px 둥근 흰 카드에 1px 테두리 형식을 따른다.",
+      "Do 주요 행동 하나에만 레드 Primary 버튼을 쓰고, 나머지는 Outline 버튼으로 둔다.",
+      "Do 움직임에는 `prefers-reduced-motion` 대안을 둔다."
+    ],
+    "donts": [
+      "Don't Tailwind 기본 팔레트(`text-blue-500`, `bg-green-50`, `text-red-700` 등)를 쓰지 않는다. 상태 색은 info·success·warning 토큰으로.",
+      "Don't 화면에 놓인 카드에 그림자를 주지 않는다.",
+      "Don't 시계 외 숫자에 모노스페이스나 Orbitron을 쓰지 않는다.",
+      "Don't 레드·골드 외에 새 강조색을 추가하지 않는다."
+    ]
+  }
+}
