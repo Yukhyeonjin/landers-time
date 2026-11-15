@@ -108,10 +108,10 @@ function getOutfitRecommendation(temp: number, pty: number): { emoji: string; te
 }
 
 const gradeColor: Record<string, string> = {
-  "좋음":    "bg-blue-100 text-blue-700",
-  "보통":    "bg-green-100 text-green-700",
-  "나쁨":    "bg-orange-100 text-orange-700",
-  "매우나쁨": "bg-red-100 text-red-700",
+  "좋음":    "bg-info-light text-info",
+  "보통":    "bg-success-light text-success",
+  "나쁨":    "bg-warning-light text-warning",
+  "매우나쁨": "bg-landers-red-light text-landers-red",
 };
 
 function formatUpdatedAt(iso: string): string {

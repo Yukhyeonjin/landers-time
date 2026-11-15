@@ -127,7 +127,7 @@ export default function SeasonSummary() {
               <p className="text-xs font-semibold text-text">vs {o}</p>
               <p
                 className={`text-sm tabular-nums ${
-                  r.w > r.l ? "text-landers-red font-semibold" : r.w < r.l ? "text-blue-500" : "text-text-dim"
+                  r.w > r.l ? "text-landers-red font-semibold" : r.w < r.l ? "text-info" : "text-text-dim"
                 }`}
               >
                 {r.w}-{r.d}-{r.l}

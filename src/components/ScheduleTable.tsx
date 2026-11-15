@@ -78,7 +78,7 @@ export default function ScheduleTable() {
   function getDayColor(dayOfWeek: number, dateStr: string) {
     if (holidays[dateStr]) return "text-landers-red";
     if (dayOfWeek === 0) return "text-landers-red";
-    if (dayOfWeek === 6) return "text-blue-500";
+    if (dayOfWeek === 6) return "text-info";
     return "text-text";
   }
 
@@ -298,7 +298,7 @@ export default function ScheduleTable() {
                             game.result === "승"
                               ? "text-landers-red"
                               : game.result === "패"
-                              ? "text-blue-500"
+                              ? "text-info"
                               : "text-text-dim"
                           }`}
                         >
@@ -317,7 +317,7 @@ export default function ScheduleTable() {
                         <span className="font-semibold text-text text-sm sm:text-base">
                           vs {game.opponent}
                         </span>
-                        <span className={`text-[11px] font-medium ${game.home ? "text-landers-red" : "text-blue-500"}`}>
+                        <span className={`text-[11px] font-medium ${game.home ? "text-landers-red" : "text-info"}`}>
                           {game.home ? "홈" : "원정"}
                         </span>
                       </div>
@@ -358,7 +358,7 @@ export default function ScheduleTable() {
                   i === 0
                     ? "text-landers-red"
                     : i === 6
-                    ? "text-blue-500"
+                    ? "text-info"
                     : "text-text-dim"
                 }`}
               >
@@ -479,7 +479,7 @@ export default function ScheduleTable() {
               오늘
             </span>
             <span className="text-landers-red">일/공휴일</span>
-            <span className="text-blue-500">토요일</span>
+            <span className="text-info">토요일</span>
           </div>
         </div>
       )}

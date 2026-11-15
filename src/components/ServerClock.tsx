@@ -409,7 +409,7 @@ export default function ServerClockWidget() {
         <div className="flex min-w-0 flex-1 items-center gap-2">
           <span
             className={`inline-block h-3 w-3 rounded-full ${
-              isLocal && synced ? "bg-landers-red" : "bg-green-500"
+              isLocal && synced ? "bg-landers-red" : "bg-success"
             }`}
           />
           <span className="truncate text-sm text-text-dim">
@@ -587,9 +587,9 @@ export default function ServerClockWidget() {
                   <span
                     className={`inline-block h-2 w-2 rounded-full ${
                       rtt <= 100
-                        ? "bg-green-500"
+                        ? "bg-success"
                         : rtt <= 300
-                        ? "bg-yellow-500"
+                        ? "bg-warning"
                         : "bg-landers-red"
                     }`}
                   />

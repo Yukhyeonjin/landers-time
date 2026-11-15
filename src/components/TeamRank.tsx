@@ -42,11 +42,11 @@ function StreakBadge({ value }: { value: string }) {
   const cls = isWin
     ? "bg-landers-red/10 text-landers-red"
     : isLoss
-    ? "bg-blue-500/10 text-blue-500"
+    ? "bg-info-light text-info"
     : "bg-surface2 text-text-dim";
   return (
     <span
-      className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold ${cls}`}
+      className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold ${cls}`}
     >
       {value || "-"}
     </span>
@@ -138,20 +138,20 @@ export default function TeamRank() {
         <table className="w-full text-sm">
           <thead className="border-b border-border bg-surface2 text-xs text-text-dim">
             <tr>
-              <th className="px-2 py-2 text-center font-medium">순위</th>
-              <th className="px-2 py-2 text-left font-medium">팀</th>
-              <th className="px-2 py-2 text-center font-medium">경기</th>
-              <th className="px-2 py-2 text-center font-medium">승</th>
-              <th className="px-2 py-2 text-center font-medium">패</th>
-              <th className="px-2 py-2 text-center font-medium">무</th>
-              <th className="px-2 py-2 text-center font-medium">승률</th>
-              <th className="hidden sm:table-cell px-2 py-2 text-center font-medium">
+              <th className="px-1.5 sm:px-2 py-2 text-center font-medium">순위</th>
+              <th className="px-1.5 sm:px-2 py-2 text-left font-medium">팀</th>
+              <th className="px-1.5 sm:px-2 py-2 text-center font-medium">경기</th>
+              <th className="px-1.5 sm:px-2 py-2 text-center font-medium">승</th>
+              <th className="px-1.5 sm:px-2 py-2 text-center font-medium">패</th>
+              <th className="px-1.5 sm:px-2 py-2 text-center font-medium">무</th>
+              <th className="px-1.5 sm:px-2 py-2 text-center font-medium">승률</th>
+              <th className="hidden sm:table-cell px-1.5 sm:px-2 py-2 text-center font-medium">
                 게임차
               </th>
-              <th className="hidden md:table-cell px-2 py-2 text-center font-medium">
+              <th className="hidden md:table-cell px-1.5 sm:px-2 py-2 text-center font-medium">
                 최근10
               </th>
-              <th className="px-2 py-2 text-center font-medium">연속</th>
+              <th className="px-1.5 sm:px-2 py-2 text-center font-medium">연속</th>
             </tr>
           </thead>
           <tbody>
@@ -167,7 +167,7 @@ export default function TeamRank() {
                       : "hover:bg-surface2"
                   }`}
                 >
-                  <td className="px-2 py-2 text-center">
+                  <td className="px-1.5 sm:px-2 py-2 text-center">
                     <span
                       className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-xs ${
                         row.rank <= 5
@@ -178,7 +178,7 @@ export default function TeamRank() {
                       {row.rank}
                     </span>
                   </td>
-                  <td className="px-2 py-2 text-left">
+                  <td className="px-1.5 sm:px-2 py-2 text-left">
                     <span className="flex items-center gap-1.5">
                       <span
                         className="inline-block h-2.5 w-2.5 rounded-sm"
@@ -189,28 +189,28 @@ export default function TeamRank() {
                       </span>
                     </span>
                   </td>
-                  <td className="px-2 py-2 text-center font-mono text-text-dim">
+                  <td className="px-1.5 sm:px-2 py-2 text-center font-mono text-text-dim">
                     {row.games}
                   </td>
-                  <td className="px-2 py-2 text-center font-mono text-text">
+                  <td className="px-1.5 sm:px-2 py-2 text-center font-mono text-text">
                     {row.wins}
                   </td>
-                  <td className="px-2 py-2 text-center font-mono text-text-dim">
+                  <td className="px-1.5 sm:px-2 py-2 text-center font-mono text-text-dim">
                     {row.losses}
                   </td>
-                  <td className="px-2 py-2 text-center font-mono text-text-muted">
+                  <td className="px-1.5 sm:px-2 py-2 text-center font-mono text-text-muted">
                     {row.draws}
                   </td>
-                  <td className="px-2 py-2 text-center font-mono text-text">
+                  <td className="px-1.5 sm:px-2 py-2 text-center font-mono text-text">
                     {row.winRate}
                   </td>
-                  <td className="hidden sm:table-cell px-2 py-2 text-center font-mono text-text-dim">
+                  <td className="hidden sm:table-cell px-1.5 sm:px-2 py-2 text-center font-mono text-text-dim">
                     {row.gamesBehind}
                   </td>
-                  <td className="hidden md:table-cell px-2 py-2 text-center text-xs text-text-dim">
+                  <td className="hidden md:table-cell px-1.5 sm:px-2 py-2 text-center text-xs text-text-dim">
                     {row.recent10}
                   </td>
-                  <td className="px-2 py-2 text-center">
+                  <td className="px-1.5 sm:px-2 py-2 text-center">
                     <StreakBadge value={row.streak} />
                   </td>
                 </tr>

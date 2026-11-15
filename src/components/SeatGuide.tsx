@@ -159,7 +159,7 @@ export default function SeatGuide() {
         className="relative overflow-hidden bg-bg-soft select-none"
         style={{
           cursor: scale > 1 ? (dragging ? "grabbing" : "grab") : "default",
-          touchAction: "pan-x pan-y",
+          touchAction: scale > 1 ? "none" : "pan-x pan-y",
         }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}

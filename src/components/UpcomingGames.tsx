@@ -201,7 +201,7 @@ export default function UpcomingGames() {
                   {/* 선예매 오픈 상태 */}
                   <div className={`mt-3 rounded-lg px-3 py-1.5 text-xs font-medium ${
                     presaleOpen
-                      ? "bg-green-50 text-green-700 border border-green-200"
+                      ? "bg-success-light text-success border border-success/30"
                       : "bg-surface2 text-text-dim border border-border"
                   }`}>
                     {presaleOpen ? "선예매 오픈됨" : `선예매 ${presaleDate}`}

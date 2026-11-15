@@ -178,7 +178,7 @@ export default function MyAttendance() {
                       <span className="font-semibold">{Number(g.date.slice(8))}</span>
                       <span className="opacity-80">{g.opponent}</span>
                       {on && (
-                        <span className="absolute -right-1 -top-1 rotate-12 rounded-full bg-landers-gold px-1 text-[9px] font-bold text-text">
+                        <span className="absolute -right-1 -top-1 rotate-12 rounded-full bg-landers-gold px-1 text-[10px] font-bold text-text">
                           {g.result}
                         </span>
                       )}

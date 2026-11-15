@@ -181,7 +181,7 @@ const GridCell = memo(function GridCell({
         isClicked
           ? "bg-landers-red text-white scale-95"
           : isWrong
-          ? "bg-red-200 text-red-700 animate-pulse"
+          ? "bg-landers-red-light text-landers-red animate-pulse"
           : isHighlighted
           ? "bg-landers-gold text-text ring-2 ring-landers-gold/50"
           : "bg-surface2 text-text-dim active:bg-border"
@@ -291,6 +291,11 @@ export default function TicketingGame() {
     }
   }, [startTime, difficulty, bestRecord]);
 
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (open) dialogRef.current?.showModal();
+  }, [open]);
+
   const closeModal = useCallback(() => {
     setOpen(false);
     setPhase("idle");
@@ -311,15 +316,27 @@ export default function TicketingGame() {
 
       {/* 모달 */}
       {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={closeModal}>
-          <div
-            className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-border bg-surface p-6 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
+        // 네이티브 dialog: Escape 닫기·포커스 가두기·배경 inert를 브라우저가 처리
+        <dialog
+          ref={dialogRef}
+          aria-labelledby="ticketing-title"
+          onClose={closeModal}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closeModal();
+          }}
+          className="m-auto w-[calc(100%-2rem)] max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-border bg-surface p-0 text-text shadow-2xl backdrop:bg-black/50"
+        >
+          <div className="relative p-6">
             {/* 헤더 */}
             <div className="flex items-center justify-between mb-4">
-              <h3 className="font-display text-xl text-text">🎮 티켓팅 연습</h3>
-              <button onClick={closeModal} className="text-text-muted hover:text-text text-xl leading-none cursor-pointer">✕</button>
+              <h3 id="ticketing-title" className="font-display text-xl text-text">🎮 티켓팅 연습</h3>
+              <button
+                onClick={closeModal}
+                aria-label="닫기"
+                className="-m-2 p-2 text-text-muted hover:text-text text-xl leading-none cursor-pointer"
+              >
+                ✕
+              </button>
             </div>
 
             {/* 타이머 */}
@@ -393,6 +410,7 @@ export default function TicketingGame() {
                       }}
                       className="text-text-muted hover:text-text text-lg cursor-pointer"
                       title="새로고침"
+                      aria-label="보안문자 새로고침"
                     >
                       🔄
                     </button>
@@ -409,13 +427,14 @@ export default function TicketingGame() {
                       if (e.key === "Enter") handleCaptchaSubmit();
                     }}
                     placeholder="보안문자 입력"
+                    aria-label="보안문자"
                     className={`w-full rounded-lg border px-3 py-2 text-sm text-black outline-none ${
-                      captchaError ? "border-red-400 bg-red-50" : "border-border bg-white"
+                      captchaError ? "border-landers-red bg-white" : "border-border bg-white"
                     } focus:ring-2 focus:ring-landers-red/30`}
                     autoComplete="off"
                   />
                   {captchaError && (
-                    <p className="mt-1 text-xs text-red-500">보안문자가 일치하지 않습니다. 다시 입력해 주세요.</p>
+                    <p className="mt-1 text-xs text-landers-red">보안문자가 일치하지 않습니다. 다시 입력해 주세요.</p>
                   )}
                 </div>
                 <button
@@ -510,7 +529,7 @@ export default function TicketingGame() {
               </div>
             )}
           </div>
-        </div>
+        </dialog>
       )}
     </>
   );

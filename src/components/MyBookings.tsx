@@ -122,7 +122,7 @@ export default function MyBookings() {
                 {/* 예매 일정 */}
                 <div className="mt-1 flex items-center gap-2">
                   {presaleOpen ? (
-                    <span className="rounded-md bg-green-50 border border-green-200 px-2 py-0.5 text-xs font-medium text-green-700">
+                    <span className="rounded-md bg-success-light border border-success/30 px-2 py-0.5 text-xs font-medium text-success">
                       선예매 오픈됨
                     </span>
                   ) : (
