@@ -99,7 +99,7 @@ export default function Home() {
               랜더스타임
             </h1>
             <p className="mt-3 text-base md:text-lg font-semibold text-text">
-              11시 정각, 같이 누르자.
+              SSG 랜더스 예매할 때 보는 서버시간
             </p>
             <p className="mt-1 text-sm text-text-dim">
               ticket.ssg.com 서버 시각 · 경기 일정 · 직관 준비
