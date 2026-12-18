@@ -8,6 +8,7 @@ import TicketInfo from "@/components/TicketInfo";
 import MyBookings from "@/components/MyBookings";
 import WeatherWidget from "@/components/WeatherWidget";
 import ThemeToggle from "@/components/ThemeToggle";
+import InstallAppButton from "@/components/InstallAppButton";
 import Mascot, { Bone } from "@/components/Mascot";
 import TicketingGame from "@/components/TicketingGame";
 import SeatGuide from "@/components/SeatGuide";
@@ -84,8 +85,9 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       {/* SECTION 1: 히어로 헤더 */}
-      <header className="relative mb-10 overflow-hidden break-keep rounded-3xl border border-border bg-surface px-6 pt-10 md:px-10">
-        <div className="absolute top-4 right-4 z-10">
+      <header className="relative mb-10 overflow-hidden break-keep rounded-3xl border border-border bg-surface px-6 pt-16 md:px-10 md:pt-10">
+        <div className="absolute top-4 right-4 z-10 flex gap-2">
+          <InstallAppButton />
           <ThemeToggle />
         </div>
         <div className="flex items-end justify-between gap-4">
