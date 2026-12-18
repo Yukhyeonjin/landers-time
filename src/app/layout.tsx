@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 const SITE_URL = "https://landers-time.vercel.app";
@@ -37,9 +37,21 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
   },
+  appleWebApp: {
+    capable: true,
+    title: "랜더스타임",
+    statusBarStyle: "default",
+  },
   verification: {
     google: "K0c-Wr0Ze6thHPxaHGXn_HCF12vJhm9lhtSC4JUABEQ",
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0B0F1E" },
+  ],
 };
 
 export default function RootLayout({
