@@ -1,3 +1,4 @@
+import { SEASON_YEAR } from "@/lib/teamMapping";
 import ServerClockWidget from "@/components/ServerClock";
 import TeamRank from "@/components/TeamRank";
 import TicketBanner from "@/components/TicketBanner";
@@ -7,10 +8,9 @@ import TicketInfo from "@/components/TicketInfo";
 import MyBookings from "@/components/MyBookings";
 import WeatherWidget from "@/components/WeatherWidget";
 import ThemeToggle from "@/components/ThemeToggle";
+import Mascot, { Bone } from "@/components/Mascot";
 import TicketingGame from "@/components/TicketingGame";
 import SeatGuide from "@/components/SeatGuide";
-import SeasonSummary from "@/components/SeasonSummary";
-import MyAttendance from "@/components/MyAttendance";
 import PrepChecklist from "@/components/PrepChecklist";
 
 const jsonLd = {
@@ -22,7 +22,7 @@ const jsonLd = {
       alternateName: ["LandersTime", "SSG 랜더스 타임"],
       url: "https://landers-time.vercel.app",
       description:
-        "SSG 랜더스 2026 경기 일정, 티켓 예매 서버 시각, 좌석 배치도, 멤버십 선예매 안내",
+        "SSG 랜더스 2027 경기 일정, 티켓 예매 서버 시각, 좌석 배치도, 멤버십 선예매 안내",
     },
     {
       "@type": "SportsTeam",
@@ -84,71 +84,75 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       {/* SECTION 1: 히어로 헤더 */}
-      <header className="relative mb-10 overflow-hidden rounded-3xl bg-surface px-6 py-12 text-center md:py-16 border border-border">
+      <header className="relative mb-10 overflow-hidden break-keep rounded-3xl border border-border bg-surface px-6 pt-10 md:px-10">
         <div className="absolute top-4 right-4 z-10">
           <ThemeToggle />
         </div>
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(ellipse 80% 60% at 30% 20%, rgba(206,14,45,0.06) 0%, transparent 60%), radial-gradient(ellipse 60% 50% at 70% 80%, rgba(240,192,64,0.06) 0%, transparent 60%)",
-          }}
-        />
-        <div className="relative">
-          <h1 className="animate-fade-in-down font-display text-5xl md:text-7xl text-landers-red">
-            랜더스타임
-          </h1>
-          <p
-            className="animate-fade-in-down mt-1 text-lg md:text-xl font-semibold tracking-widest text-text-dim"
-            style={{ animationDelay: "0.1s" }}
-          >
-            Landers Time
-          </p>
-          <p
-            className="animate-fade-in-down mt-2 text-sm md:text-base text-text-muted"
-            style={{ animationDelay: "0.2s" }}
-          >
-            SSG 랜더스 홈경기 일정 &amp; 티켓팅 서버 시각
-          </p>
+        <div className="flex items-end justify-between gap-4">
+          <div className="pb-8 md:pb-10">
+            <p className="text-xs font-semibold tracking-widest text-text-muted">
+              LANDERS TIME · 팬이 만든 비공식 예매 시계
+            </p>
+            <h1 className="mt-2 whitespace-nowrap font-display text-4xl sm:text-5xl md:text-7xl text-landers-red">
+              랜더스타임
+            </h1>
+            <p className="mt-3 text-base md:text-lg font-semibold text-text">
+              11시 정각, 같이 누르자.
+            </p>
+            <p className="mt-1 text-sm text-text-dim">
+              ticket.ssg.com 서버 시각 · 경기 일정 · 직관 준비
+            </p>
+          </div>
+          <div className="flex shrink-0 items-end self-end">
+            <Bone className="-mr-1 w-11 -rotate-6 sm:w-12 md:w-20" />
+            <Mascot className="animate-bob w-24 sm:w-28 md:w-40" />
+          </div>
         </div>
+        {/* 그라운드 라인 */}
+        <div className="-mx-6 h-2 bg-landers-red md:-mx-10" />
       </header>
 
-      {/* 시즌 종료 시에만 노출 */}
-      <SeasonSummary />
-      <MyAttendance />
 
       {/* SECTION 2: 서버 시각 위젯 */}
       <section className="mb-10">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="font-display text-2xl text-text">
-            <span className="mr-2">⏱</span>서버 시각
+          <h2 className="section-title font-display text-2xl text-text">
+            서버 시각
           </h2>
           <TicketingGame />
         </div>
         <ServerClockWidget />
       </section>
 
+      {/* SECTION 2.1: 경기 일정 */}
+      <section className="mb-10">
+        <h2 className="mb-4 section-title font-display text-2xl text-text">
+          {SEASON_YEAR} 경기 일정
+        </h2>
+        <MyBookings />
+        <ScheduleTable />
+      </section>
+
       {/* SECTION 2.3: 경기장 날씨 */}
       <section className="mb-10">
-        <h2 className="mb-4 font-display text-2xl text-text">
-          <span className="mr-2">🌤</span>문학경기장 날씨
+        <h2 className="mb-4 section-title font-display text-2xl text-text">
+          문학경기장 날씨
         </h2>
         <WeatherWidget />
       </section>
 
       {/* SECTION 2.4: 팀 순위 */}
       <section className="mb-10">
-        <h2 className="mb-4 font-display text-2xl text-text">
-          <span className="mr-2">🏆</span>KBO 팀 순위
+        <h2 className="mb-4 section-title font-display text-2xl text-text">
+          KBO 팀 순위
         </h2>
         <TeamRank />
       </section>
 
       {/* SECTION 2.5: 나의 멤버십 */}
       <section className="mb-10">
-        <h2 className="mb-1 font-display text-2xl text-text">
-          <span className="mr-2">🎟</span>나의 멤버십
+        <h2 className="mb-1 section-title font-display text-2xl text-text">
+          나의 멤버십
         </h2>
         <p className="mb-4 text-xs text-text-muted">멤버십 선예매는 현재 앱에서만 가능합니다</p>
         <UpcomingGames />
@@ -156,33 +160,25 @@ export default function Home() {
 
       {/* SECTION 3: 예매 빠른 이동 */}
       <section className="mb-10">
-        <h2 className="mb-4 font-display text-2xl text-text">
-          <span className="mr-2">🎫</span>예매 빠른 이동
+        <h2 className="mb-4 section-title font-display text-2xl text-text">
+          예매 빠른 이동
         </h2>
         <TicketBanner />
       </section>
 
-      {/* SECTION 4: 홈경기 일정 */}
-      <section className="mb-10">
-        <h2 className="mb-4 font-display text-2xl text-text">
-          <span className="mr-2">📅</span>2026 경기 일정
-        </h2>
-        <MyBookings />
-        <ScheduleTable />
-      </section>
 
       {/* SECTION 5: 좌석 가이드 */}
       <section className="mb-10">
-        <h2 className="mb-4 font-display text-2xl text-text">
-          <span className="mr-2">💺</span>좌석 가이드
+        <h2 className="mb-4 section-title font-display text-2xl text-text">
+          좌석 가이드
         </h2>
         <SeatGuide />
       </section>
 
       {/* SECTION 6: 예매 안내 가이드 */}
       <section className="mb-10">
-        <h2 className="mb-4 font-display text-2xl text-text">
-          <span className="mr-2">📋</span>예매 안내
+        <h2 className="mb-4 section-title font-display text-2xl text-text">
+          예매 안내
         </h2>
 
         <TicketInfo />
@@ -192,6 +188,11 @@ export default function Home() {
 
       {/* 푸터 */}
       <footer className="border-t border-border py-8 text-center text-sm text-text-dim">
+        <div className="mb-2 flex items-end justify-center gap-1">
+          <Mascot className="w-14" />
+          <Bone className="w-7" />
+        </div>
+        <p className="mb-4 font-semibold text-text">다음 경기에서 봐요!</p>
         <p className="mb-4">
           본 사이트는 SSG 랜더스 공식 사이트가 아닙니다.
           <br />

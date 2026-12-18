@@ -1,3 +1,8 @@
+// 현재 시즌. 새 시즌 일정이 공개되면 연도와 개막일을 함께 바꾼다
+export const SEASON_YEAR = 2027;
+// 정규시즌 개막일 — 이전 날짜(시범경기)는 일정에서 제외
+export const SEASON_START = "2027-03-20";
+
 export const TEAM_CODE_TO_NAME: Record<string, string> = {
   SK: "SSG",
   WO: "키움",

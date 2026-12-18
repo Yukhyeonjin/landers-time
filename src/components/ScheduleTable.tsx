@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSchedule, type ScheduleGame } from "@/lib/useSchedule";
-import { TEAM_COLORS } from "@/lib/teamMapping";
+import { TEAM_COLORS, SEASON_YEAR } from "@/lib/teamMapping";
 
 const MONTHS = [3, 4, 5, 6, 7, 8, 9, 10];
 const DAY_NAMES = ["일", "월", "화", "수", "목", "금", "토"];
@@ -12,13 +12,22 @@ type Game = ScheduleGame;
 
 // API 실패 시 사용할 폴백 데이터
 const HOLIDAYS_FALLBACK: Record<string, string> = {
-  "2026-05-05": "어린이날",
-  "2026-05-24": "부처님오신날",
-  "2026-06-06": "현충일",
-  "2026-08-15": "광복절",
-  "2026-09-26": "추석 연휴",
-  "2026-09-27": "추석",
-  "2026-09-28": "추석 연휴",
+  "2027-05-01": "노동절",
+  "2027-05-03": "대체공휴일(노동절)",
+  "2027-05-05": "어린이날",
+  "2027-05-13": "부처님오신날",
+  "2027-06-06": "현충일",
+  "2027-07-17": "제헌절",
+  "2027-07-19": "대체공휴일(제헌절)",
+  "2027-08-15": "광복절",
+  "2027-08-16": "대체공휴일(광복절)",
+  "2027-09-14": "추석",
+  "2027-09-15": "추석",
+  "2027-09-16": "추석",
+  "2027-10-03": "개천절",
+  "2027-10-04": "대체공휴일(개천절)",
+  "2027-10-09": "한글날",
+  "2027-10-11": "대체공휴일(한글날)",
 };
 
 function getToday() {
@@ -43,7 +52,7 @@ export default function ScheduleTable() {
     const m = new Date().getMonth() + 1;
     setToday(t);
     // 시즌 종료 후(11월~)엔 마지막 달, 개막 전엔 첫 달
-    setActiveMonth(t > "2026-10-31" ? 10 : MONTHS.includes(m) ? m : 3);
+    setActiveMonth(t > `${SEASON_YEAR}-10-31` ? 10 : MONTHS.includes(m) ? m : 3);
   }, []);
 
   const toggleBookmark = useCallback((dateKey: string) => {
@@ -65,7 +74,7 @@ export default function ScheduleTable() {
   }, []);
 
   useEffect(() => {
-    fetch(`/api/holidays?solYear=2026`)
+    fetch(`/api/holidays?solYear=${SEASON_YEAR}`)
       .then((res) => res.json())
       .then((data) => {
         if (data.holidays && Object.keys(data.holidays).length > 0) {
@@ -112,7 +121,7 @@ export default function ScheduleTable() {
 
   // 달력 데이터 생성 (전후월 포함 7x5 = 35칸)
   const calendarDays = useMemo(() => {
-    const year = 2026;
+    const year = SEASON_YEAR;
     const firstDay = new Date(year, activeMonth - 1, 1);
     const lastDay = new Date(year, activeMonth, 0);
     const startPad = firstDay.getDay();
@@ -127,7 +136,7 @@ export default function ScheduleTable() {
       const prevMonth = activeMonth - 1;
       for (let i = startPad - 1; i >= 0; i--) {
         const d = prevTotal - i;
-        const dateStr = `2026-${String(prevMonth).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const dateStr = `${SEASON_YEAR}-${String(prevMonth).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
         const dayOfWeek = new Date(year, prevMonth - 1, d).getDay();
         days.push({ date: dateStr, day: d, dayOfWeek, isCurrentMonth: false });
       }
@@ -135,7 +144,7 @@ export default function ScheduleTable() {
 
     // 현재 달 날짜
     for (let d = 1; d <= totalDays; d++) {
-      const dateStr = `2026-${String(activeMonth).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      const dateStr = `${SEASON_YEAR}-${String(activeMonth).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
       const dayOfWeek = new Date(year, activeMonth - 1, d).getDay();
       days.push({ date: dateStr, day: d, dayOfWeek, isCurrentMonth: true });
     }
@@ -145,7 +154,7 @@ export default function ScheduleTable() {
     const remaining = totalCells - days.length;
     const nextMonth = activeMonth + 1;
     for (let d = 1; d <= remaining; d++) {
-      const dateStr = `2026-${String(nextMonth).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      const dateStr = `${SEASON_YEAR}-${String(nextMonth).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
       const dayOfWeek = new Date(year, nextMonth - 1, d).getDay();
       days.push({ date: dateStr, day: d, dayOfWeek, isCurrentMonth: false });
     }

@@ -2,6 +2,8 @@ import {
   TEAM_CODE_TO_NAME,
   STADIUM_SHORT_TO_FULL,
   DAY_NAMES,
+  SEASON_YEAR,
+  SEASON_START,
 } from "@/lib/teamMapping";
 
 export const revalidate = 3600;
@@ -38,8 +40,6 @@ type SsgGame = {
 };
 
 const SEASON_MONTHS = [3, 4, 5, 6, 7, 8, 9, 10];
-const SEASON_YEAR = 2026;
-const REGULAR_SEASON_START = "2026-03-28";
 
 async function fetchMonth(year: number, month: number): Promise<SsgGame[]> {
   const url = `https://www.ssglanders.com/game/schedule/data?year=${year}&month=${month}`;
@@ -98,9 +98,10 @@ function transform(raw: SsgGame): ScheduleGame | null {
 }
 
 export async function GET() {
+  const year = SEASON_YEAR;
   try {
     const monthData = await Promise.all(
-      SEASON_MONTHS.map((m) => fetchMonth(SEASON_YEAR, m)),
+      SEASON_MONTHS.map((m) => fetchMonth(year, m)),
     );
     const flat = monthData.flat();
     const seen = new Set<string>();
@@ -108,7 +109,7 @@ export async function GET() {
     for (const raw of flat) {
       const g = transform(raw);
       if (!g) continue;
-      if (g.date < REGULAR_SEASON_START) continue;
+      if (g.date < SEASON_START) continue;
       const key = `${g.date}-${g.opponent}-${g.doubleHeader}`;
       if (seen.has(key)) continue;
       seen.add(key);
@@ -116,14 +117,14 @@ export async function GET() {
     }
     games.sort((a, b) => a.date.localeCompare(b.date));
     return Response.json({
-      year: SEASON_YEAR,
+      year,
       games,
       fetchedAt: new Date().toISOString(),
     });
   } catch (e) {
     return Response.json(
       {
-        year: SEASON_YEAR,
+        year,
         games: [],
         error: e instanceof Error ? e.message : "fetch failed",
       },
