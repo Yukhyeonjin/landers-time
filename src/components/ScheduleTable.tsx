@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSchedule, type ScheduleGame } from "@/lib/useSchedule";
+import { useBookingPrefs } from "@/lib/useBookingPrefs";
 import { TEAM_COLORS, SEASON_YEAR } from "@/lib/teamMapping";
 
 const MONTHS = [3, 4, 5, 6, 7, 8, 9, 10];
@@ -45,7 +46,7 @@ export default function ScheduleTable() {
   const [view, setView] = useState<"list" | "calendar">("list");
   const [locationFilter, setLocationFilter] = useState<LocationFilter>("all");
   const [holidays, setHolidays] = useState<Record<string, string>>(HOLIDAYS_FALLBACK);
-  const [bookmarks, setBookmarks] = useState<Set<string>>(new Set());
+  const { bookmarks, toggleBookmark } = useBookingPrefs();
 
   useEffect(() => {
     const t = getToday();
@@ -53,24 +54,6 @@ export default function ScheduleTable() {
     setToday(t);
     // 시즌 종료 후(11월~)엔 마지막 달, 개막 전엔 첫 달
     setActiveMonth(t > `${SEASON_YEAR}-10-31` ? 10 : MONTHS.includes(m) ? m : 3);
-  }, []);
-
-  const toggleBookmark = useCallback((dateKey: string) => {
-    setBookmarks((prev) => {
-      const next = new Set(prev);
-      if (next.has(dateKey)) next.delete(dateKey);
-      else next.add(dateKey);
-      localStorage.setItem("bookmarkedGames", JSON.stringify([...next]));
-      queueMicrotask(() => window.dispatchEvent(new Event("bookmarks-changed")));
-      return next;
-    });
-  }, []);
-
-  useEffect(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem("bookmarkedGames") || "[]");
-      setBookmarks(new Set(saved));
-    } catch { /* ignore */ }
   }, []);
 
   useEffect(() => {

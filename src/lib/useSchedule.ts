@@ -17,7 +17,11 @@ async function loadOnce(): Promise<ScheduleGame[]> {
   if (cache) return cache;
   if (pending) return pending;
   pending = fetch("/api/schedule")
-    .then((r) => r.json())
+    .then((r) => {
+      // 실패를 "경기 없음"으로 캐시하지 않도록
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.json();
+    })
     .then((data: { games?: ScheduleGame[] }) => {
       cache = data.games ?? [];
       subscribers.forEach((fn) => fn(cache!));

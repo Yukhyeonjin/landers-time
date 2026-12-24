@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Bone } from "@/components/Mascot";
+import { isIOS as detectIOS, isStandalone } from "@/lib/platform";
 
 // 안드로이드 Chrome이 주는 설치 이벤트 (표준 타입에 없음)
 type InstallPromptEvent = Event & { prompt: () => Promise<void> };
@@ -14,12 +15,8 @@ export default function InstallAppButton() {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
-    setInstalled(
-      window.matchMedia("(display-mode: standalone)").matches ||
-        (navigator as Navigator & { standalone?: boolean }).standalone === true,
-    );
-    // iPadOS는 Mac으로 보고되므로 터치 여부로 구분
-    setIsIOS(/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1));
+    setInstalled(isStandalone());
+    setIsIOS(detectIOS());
     const onPrompt = (e: Event) => {
       e.preventDefault();
       setPrompt(e as InstallPromptEvent);

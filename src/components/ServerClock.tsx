@@ -2,18 +2,28 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ServerClock as Clock } from "@/lib/serverTime";
+import {
+  alertPoints,
+  dueAlerts,
+  formatCountdown,
+  formatLeadTime,
+  getMembership,
+  nextPresale,
+  presaleTitle,
+  toKst,
+  type AlarmSettings,
+  type AlertPoint,
+} from "@/lib/presale";
+import { useBookingPrefs } from "@/lib/useBookingPrefs";
+import { useSchedule } from "@/lib/useSchedule";
+import { useServerNow } from "@/lib/useServerNow";
+import { isIOS, isStandalone } from "@/lib/platform";
 import ReactionTest, { reactionTitle } from "@/components/ReactionTest";
 
-const TICKET_OPEN_HOUR = 11;
 const SETTINGS_KEY = "landers-alarm-settings";
-
-type AlarmSettings = {
-  fiveMin: boolean;
-  oneMin: boolean;
-  tenSec: boolean;
-  // 반응속도만큼 오픈 알림을 앞당김 (ms)
-  leadMs: number;
-};
+// 접속 직후: 초 경계를 조금씩 비껴 재면 오차 범위가 빨리 좁혀진다
+const BURST_COUNT = 8;
+const BURST_INTERVAL_MS = 1130;
 
 const DEFAULT_SETTINGS: AlarmSettings = {
   fiveMin: true,
@@ -24,97 +34,145 @@ const DEFAULT_SETTINGS: AlarmSettings = {
 
 type WebkitWindow = Window & { webkitAudioContext?: typeof AudioContext };
 
-function drawPip(canvas: HTMLCanvasElement, nowMs: number) {
+type Target = { openMs: number; title: string };
+
+function drawPip(canvas: HTMLCanvasElement, nowMs: number, target: Target | null) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
-  const d = new Date(nowMs);
-  const pad = (n: number, l = 2) => String(n).padStart(l, "0");
-  ctx.fillStyle = "#111";
+  const { time, ms } = formatTime(nowMs);
+  const left = target ? target.openMs - nowMs : Infinity;
+  // 선예매가 없으면 시계만 세로 가운데에 둔다
+  const clockY = target ? 58 : 105;
+
+  ctx.fillStyle = left <= 10_000 ? "#CE0E2D" : "#111";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.textBaseline = "middle";
-  ctx.font = "600 64px ui-monospace, monospace";
-  const hms = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
-  const ms = `.${pad(d.getMilliseconds(), 3)}`;
-  const w = ctx.measureText(hms + ms).width;
-  const x = (canvas.width - w) / 2;
-  ctx.fillStyle = "#fff";
-  ctx.fillText(hms, x, 88);
-  ctx.fillStyle = "#CE0E2D";
-  ctx.fillText(ms, x + ctx.measureText(hms).width, 88);
-  ctx.font = "500 18px sans-serif";
-  ctx.fillStyle = "#999";
-  ctx.textAlign = "center";
-  ctx.fillText("ticket.ssg.com 서버 시각 · 랜더스타임", canvas.width / 2, 140);
   ctx.textAlign = "start";
+  ctx.font = "600 64px ui-monospace, monospace";
+  const x = (canvas.width - ctx.measureText(`${time}.${ms}`).width) / 2;
+  ctx.fillStyle = "#fff";
+  ctx.fillText(time, x, clockY);
+  ctx.fillStyle = left <= 10_000 ? "#F0C040" : "#CE0E2D";
+  ctx.fillText(`.${ms}`, x + ctx.measureText(time).width, clockY);
+
+  ctx.textAlign = "center";
+  ctx.font = "500 18px sans-serif";
+  ctx.fillStyle = left <= 10_000 ? "#fff" : "#999";
+  ctx.fillText("ticket.ssg.com 서버 시각 · 랜더스타임", canvas.width / 2, clockY + 48);
+  if (!target) return;
+
+  ctx.font = "600 22px sans-serif";
+  ctx.fillStyle = "#fff";
+  ctx.fillText(target.title + (left > 0 ? "까지" : ""), canvas.width / 2, 152, canvas.width - 24);
+  ctx.font = "700 56px ui-monospace, monospace";
+  ctx.fillText(formatCountdown(target.openMs, nowMs), canvas.width / 2, 200);
 }
 
-const computeNextOpen = (nowMs: number) => {
-  const d = new Date(nowMs);
-  d.setHours(TICKET_OPEN_HOUR, 0, 0, 0);
-  if (d.getTime() <= nowMs - 10_000) {
-    d.setDate(d.getDate() + 1);
+function canPip(): boolean {
+  return !!document.pictureInPictureEnabled && "captureStream" in HTMLCanvasElement.prototype;
+}
+
+function pipFailureMessage(errorName: string): string {
+  if (isIOS() && isStandalone()) {
+    return "홈 화면 앱에서는 시계를 띄울 수 없습니다. Safari에서 열어 주세요.";
   }
-  return d.getTime();
-};
+  switch (errorName) {
+    case "NotSupportedError":
+      return "이 브라우저는 시계 띄우기(PiP)를 지원하지 않습니다. 최신 Chrome·Edge·Safari에서 열어 주세요.";
+    case "NotAllowedError":
+      return "브라우저가 시계 띄우기를 막았습니다. 사이트 설정에서 PIP 모드를 허용한 뒤 다시 눌러 주세요.";
+    case "InvalidStateError":
+      return "시계 화면을 준비하는 중입니다. 잠시 뒤 다시 눌러 주세요.";
+    default:
+      return `시계를 띄우지 못했습니다 (${errorName || "알 수 없는 오류"}). 다시 눌러 주세요.`;
+  }
+}
+
+function formatTime(ms: number) {
+  const iso = toKst(ms).toISOString();
+  return { date: iso.slice(0, 10), time: iso.slice(11, 19), ms: iso.slice(20, 23) };
+}
 
 export default function ServerClockWidget() {
-  const [time, setTime] = useState<Date | null>(null);
+  const [time, setTime] = useState<number | null>(null);
   const [synced, setSynced] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [source, setSource] = useState<"ssg" | "local">("local");
   const [lastSync, setLastSync] = useState<number | null>(null);
   const [rtt, setRtt] = useState<number>(0);
+  const [errorMs, setErrorMs] = useState<number>(0);
 
   const [settings, setSettings] = useState<AlarmSettings>(DEFAULT_SETTINGS);
   const [showSettings, setShowSettings] = useState(false);
-  const [target, setTarget] = useState<number | null>(null);
-  const [remaining, setRemaining] = useState<number>(0);
   const [activeAlert, setActiveAlert] = useState<string | null>(null);
   const [notifGranted, setNotifGranted] = useState<boolean>(false);
+  const [soundReady, setSoundReady] = useState(false);
+  const [pipNotice, setPipNotice] = useState<string | null>(null);
+
+  const now = useServerNow();
+  const { games, loading: scheduleLoading, error: scheduleError } = useSchedule();
+  const { bookmarks, membership } = useBookingPrefs();
+  const next = now === null ? null : nextPresale(games, bookmarks, membership, now);
+  const target: Target | null = next && { openMs: next.openMs, title: presaleTitle(next.game, membership) };
+  const remaining = target && time !== null ? target.openMs - time : Infinity;
 
   const triggeredRef = useRef<Set<string>>(new Set());
+  const prevTickRef = useRef<number | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const settingsBoxRef = useRef<HTMLDivElement | null>(null);
   const alertTimerRef = useRef<number | null>(null);
+  const pipVideoRef = useRef<HTMLVideoElement | null>(null);
   const pipCanvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [pipSupported, setPipSupported] = useState(false);
-
+  // 틱 타이머를 다시 만들지 않고 최신 값을 읽기 위한 ref
+  const latestRef = useRef({ target, settings, synced });
   useEffect(() => {
-    setPipSupported(
-      !!document.pictureInPictureEnabled &&
-        "captureStream" in HTMLCanvasElement.prototype,
-    );
-  }, []);
+    latestRef.current = { target, settings, synced };
+  });
 
-  const startPip = useCallback(async () => {
-    if (document.pictureInPictureElement) {
-      await document.exitPictureInPicture().catch(() => {});
-      return;
-    }
+  // PiP용 영상을 미리 재생해 둔다. 클릭한 뒤에 준비하면 브라우저가 사용자 동작으로 인정하지 않을 수 있다
+  useEffect(() => {
+    const video = pipVideoRef.current;
+    if (!video || !canPip()) return;
     const canvas = document.createElement("canvas");
     canvas.width = 480;
-    canvas.height = 170;
-    drawPip(canvas, Clock.now());
-    const video = document.createElement("video");
+    canvas.height = 240;
+    drawPip(canvas, Clock.now(), latestRef.current.target);
+    pipCanvasRef.current = canvas;
+    const stream = canvas.captureStream();
     video.muted = true;
-    video.playsInline = true;
-    video.srcObject = canvas.captureStream();
-    try {
-      await video.play();
-      await video.requestPictureInPicture();
-      pipCanvasRef.current = canvas;
-      video.addEventListener(
-        "leavepictureinpicture",
-        () => {
-          pipCanvasRef.current = null;
-          video.srcObject = null;
-        },
-        { once: true },
-      );
-    } catch {
-      /* 브라우저가 PiP 거부 */
-    }
+    video.srcObject = stream;
+    // 자동 재생이 막히면 버튼을 누를 때 다시 재생한다
+    const play = () => void video.play().catch(() => {});
+    play();
+    // PiP 창을 닫으면 영상이 멈추므로 다음 클릭을 위해 다시 재생
+    video.addEventListener("leavepictureinpicture", play);
+    return () => {
+      video.removeEventListener("leavepictureinpicture", play);
+      stream.getTracks().forEach((t) => t.stop());
+      video.srcObject = null;
+      pipCanvasRef.current = null;
+    };
   }, []);
+
+  const togglePip = () => {
+    if (document.pictureInPictureElement) {
+      document
+        .exitPictureInPicture()
+        .catch(() => setPipNotice("띄운 시계를 닫지 못했습니다. 시계 창의 닫기 버튼을 눌러 주세요."));
+      return;
+    }
+    const video = pipVideoRef.current;
+    if (!video || !canPip()) {
+      setPipNotice(pipFailureMessage("NotSupportedError"));
+      return;
+    }
+    // 여기서 await하면 사용자 클릭 권한이 사라져 거부될 수 있다
+    if (video.paused) video.play().catch(() => {});
+    video.requestPictureInPicture().then(
+      () => setPipNotice(null),
+      (e: unknown) => setPipNotice(pipFailureMessage(e instanceof Error ? e.name : "")),
+    );
+  };
 
   // load settings
   useEffect(() => {
@@ -130,6 +188,8 @@ export default function ServerClockWidget() {
     if ("Notification" in window) {
       setNotifGranted(Notification.permission === "granted");
     }
+    // 등록에 실패해도 notify()가 new Notification()으로 대신한다
+    navigator.serviceWorker?.register("/sw.js").catch(() => {});
   }, []);
 
   // persist settings
@@ -140,20 +200,6 @@ export default function ServerClockWidget() {
       /* noop */
     }
   }, [settings]);
-
-  // recompute next open every 30s + on mount
-  useEffect(() => {
-    const update = () => {
-      const next = computeNextOpen(Clock.now());
-      setTarget((prev) => {
-        if (prev !== next) triggeredRef.current.clear();
-        return next;
-      });
-    };
-    update();
-    const id = setInterval(update, 30_000);
-    return () => clearInterval(id);
-  }, []);
 
   // close settings popover on outside click
   useEffect(() => {
@@ -170,15 +216,30 @@ export default function ServerClockWidget() {
     return () => window.removeEventListener("mousedown", onClick);
   }, [showSettings]);
 
-  const ensureAudio = useCallback(() => {
-    if (!audioCtxRef.current) {
-      const Ctor =
-        window.AudioContext || (window as WebkitWindow).webkitAudioContext;
-      if (Ctor) audioCtxRef.current = new Ctor();
-    }
-    if (audioCtxRef.current?.state === "suspended") {
-      audioCtxRef.current.resume();
-    }
+  // 브라우저는 사용자 동작이 있어야 소리를 허용한다. 전화 등으로 다시 멈출 수 있어 리스너는 계속 둔다
+  useEffect(() => {
+    const unlock = () => {
+      if (!audioCtxRef.current) {
+        const Ctor =
+          window.AudioContext || (window as WebkitWindow).webkitAudioContext;
+        if (!Ctor) return;
+        const ctx = new Ctor();
+        audioCtxRef.current = ctx;
+        const update = () => setSoundReady(ctx.state === "running");
+        ctx.onstatechange = update;
+        update();
+      }
+      if (audioCtxRef.current.state !== "running") {
+        audioCtxRef.current.resume().catch(() => {});
+      }
+    };
+    const events = ["click", "touchend", "keydown"];
+    events.forEach((e) => window.addEventListener(e, unlock, true));
+    return () => {
+      events.forEach((e) => window.removeEventListener(e, unlock, true));
+      audioCtxRef.current?.close().catch(() => {});
+      audioCtxRef.current = null;
+    };
   }, []);
 
   const beep = useCallback(
@@ -206,13 +267,15 @@ export default function ServerClockWidget() {
     [],
   );
 
-  const notify = useCallback((title: string, body: string) => {
-    if ("Notification" in window && Notification.permission === "granted") {
-      try {
-        new Notification(title, { body });
-      } catch {
-        /* noop */
-      }
+  // 안드로이드 Chrome은 new Notification()을 막으므로 서비스 워커로 띄운다
+  const notify = useCallback(async (title: string, body: string, tag: string) => {
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    try {
+      const reg = await navigator.serviceWorker?.getRegistration();
+      if (reg?.active) await reg.showNotification(title, { body, tag, icon: "/icon-192.png" });
+      else new Notification(title, { body, tag });
+    } catch {
+      /* 화면 배너와 소리는 따로 울린다 */
     }
   }, []);
 
@@ -225,6 +288,31 @@ export default function ServerClockWidget() {
     );
   }, []);
 
+  const fireAlert = useCallback(
+    (point: AlertPoint, { openMs, title }: Target, nowMs: number) => {
+      // 서버 시각 보정으로 시각이 뒤로 갔다 와도 한 번만 울린다
+      const key = `${openMs}:${point.id}`;
+      if (triggeredRef.current.has(key)) return;
+      triggeredRef.current.add(key);
+
+      if (point.id === "zero") {
+        [0, 600, 1200].forEach((d) => window.setTimeout(() => beep(1400, 0.5, 0.55), d));
+        notify("🎫 선예매 오픈!", `${title}가 시작되었습니다.`, key);
+        flashAlert("🎫 선예매 오픈!");
+      } else if (point.id === "5min" || point.id === "1min") {
+        const freq = point.id === "5min" ? 700 : 900;
+        [0, 350].forEach((d) => window.setTimeout(() => beep(freq, 0.25, 0.45), d));
+        // 백그라운드에서 늦게 울렸을 수 있으니 실제 남은 시간을 알린다
+        const lead = formatLeadTime(openMs - nowMs);
+        notify(`⏰ 선예매 ${lead} 전`, `${title} ${lead} 전입니다.`, key);
+        flashAlert(`선예매 오픈 ${lead} 전`);
+      } else {
+        beep(point.id === "t1" ? 1100 : 800, 0.08, 0.3);
+      }
+    },
+    [beep, notify, flashAlert],
+  );
+
   const requestNotification = useCallback(async () => {
     if (!("Notification" in window)) return;
     if (Notification.permission === "default") {
@@ -236,101 +324,84 @@ export default function ServerClockWidget() {
   }, []);
 
   const toggleSetting = (key: keyof AlarmSettings) => {
-    ensureAudio();
     requestNotification();
     setSettings((s) => ({ ...s, [key]: !s[key] }));
   };
 
   const doSync = useCallback(async () => {
-    setSyncing(true);
     await Clock.sync();
     setSource(Clock.source);
     setRtt(Clock.rttMs);
+    setErrorMs(Clock.errorMs);
     setLastSync(Clock.lastSyncAt);
     setSynced(true);
-    setSyncing(false);
   }, []);
 
+  const manualSync = async () => {
+    setSyncing(true);
+    await doSync();
+    setSyncing(false);
+  };
+
   useEffect(() => {
-    doSync();
-    const syncInterval = setInterval(doSync, 6_500);
-    const tickInterval = setInterval(() => {
-      const now = Clock.now();
-      setTime(new Date(now));
-      if (pipCanvasRef.current) drawPip(pipCanvasRef.current, now);
+    let count = 0;
+    let timer: number;
+    const loop = () => {
+      count++;
+      // 일정한 주기로 재면 늘 같은 초 지점만 재게 되므로 간격을 흔든다
+      timer = window.setTimeout(
+        loop,
+        count < BURST_COUNT ? BURST_INTERVAL_MS : 6000 + Math.random() * 1000,
+      );
+      doSync();
+    };
+    loop();
+    return () => window.clearTimeout(timer);
+  }, [doSync]);
 
-      if (!target) return;
-      const rem = target - now;
-      setRemaining(rem);
+  useEffect(() => {
+    let lastDrawnSec = 0;
+    const tick = () => {
+      const nowMs = Clock.now();
+      const { target, settings, synced } = latestRef.current;
+      if (!document.hidden) setTime(nowMs);
 
-      // 5분 전 (한 번)
-      if (
-        settings.fiveMin &&
-        rem <= 300_000 &&
-        rem > 299_000 &&
-        !triggeredRef.current.has("5min")
-      ) {
-        triggeredRef.current.add("5min");
-        beep(700, 0.2, 0.4);
-        window.setTimeout(() => beep(700, 0.2, 0.4), 350);
-        notify("⏰ 선예매 5분 전", "SSG 랜더스 티켓 선예매 5분 전입니다.");
-        flashAlert("선예매 오픈 5분 전");
+      const canvas = pipCanvasRef.current;
+      const sec = Math.floor(nowMs / 1000);
+      // 띄우지 않았을 때는 영상이 끊기지 않을 만큼(1초에 한 번)만 그린다
+      if (canvas && (document.pictureInPictureElement || sec !== lastDrawnSec)) {
+        lastDrawnSec = sec;
+        drawPip(canvas, nowMs, target);
       }
 
-      // 1분 전 (한 번)
-      if (
-        settings.oneMin &&
-        rem <= 60_000 &&
-        rem > 59_000 &&
-        !triggeredRef.current.has("1min")
-      ) {
-        triggeredRef.current.add("1min");
-        beep(900, 0.25, 0.45);
-        window.setTimeout(() => beep(900, 0.25, 0.45), 350);
-        notify("⏰ 선예매 1분 전", "곧 SSG 랜더스 티켓 선예매가 시작됩니다.");
-        flashAlert("선예매 오픈 1분 전");
-      }
+      if (!synced) return;
+      const prev = prevTickRef.current;
+      prevTickRef.current = nowMs;
+      if (prev === null || !target) return;
+      dueAlerts(alertPoints(target.openMs, settings), prev, nowMs).forEach((p) =>
+        fireAlert(p, target, nowMs),
+      );
+    };
+    const id = setInterval(tick, 50);
 
-      // 10초 카운트다운 (옵션)
-      if (settings.tenSec && rem > 0 && rem <= 10_000) {
-        const sec = Math.ceil(rem / 1000);
-        const key = `t${sec}`;
-        if (!triggeredRef.current.has(key)) {
-          triggeredRef.current.add(key);
-          beep(sec === 1 ? 1100 : 800, 0.08, 0.3);
-        }
-      }
-
-      // 0초 도달 (반응속도 보정만큼 일찍)
-      if (rem <= settings.leadMs && rem > -2000 && !triggeredRef.current.has("zero")) {
-        triggeredRef.current.add("zero");
-        beep(1400, 0.5, 0.55);
-        window.setTimeout(() => beep(1400, 0.5, 0.55), 600);
-        window.setTimeout(() => beep(1400, 0.5, 0.55), 1200);
-        notify(
-          "🎫 선예매 오픈!",
-          "SSG 랜더스 티켓 선예매가 시작되었습니다.",
-        );
-        flashAlert("🎫 선예매 오픈!");
-      }
-    }, 50);
+    // 숨은 탭의 타이머는 최대 1분에 한 번으로 느려진다. 워커 타이머는 느려지지 않아 알림과 PiP가 제때 갱신된다
+    let worker: Worker | null = null;
+    try {
+      const url = URL.createObjectURL(new Blob(["setInterval(() => postMessage(0), 50)"]));
+      worker = new Worker(url);
+      URL.revokeObjectURL(url);
+      worker.onmessage = () => {
+        if (document.hidden) tick();
+      };
+    } catch {
+      /* 워커를 못 쓰면 느려진 타이머로 동작 */
+    }
 
     return () => {
-      clearInterval(syncInterval);
-      clearInterval(tickInterval);
+      clearInterval(id);
+      worker?.terminate();
     };
-  }, [doSync, target, settings, beep, notify, flashAlert]);
-
-  const formatTime = (d: Date) => {
-    const y = d.getFullYear();
-    const mo = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    const h = String(d.getHours()).padStart(2, "0");
-    const mi = String(d.getMinutes()).padStart(2, "0");
-    const s = String(d.getSeconds()).padStart(2, "0");
-    const ms = String(d.getMilliseconds()).padStart(3, "0");
-    return { date: `${y}-${mo}-${day}`, time: `${h}:${mi}:${s}`, ms };
-  };
+  }, [fireAlert]);
 
   const timeSinceSync = () => {
     if (!lastSync) return "—";
@@ -340,33 +411,12 @@ export default function ServerClockWidget() {
     return `${Math.floor(diff / 60)}분 전`;
   };
 
-  const formatRemaining = (ms: number) => {
-    const sign = ms < 0 ? "-" : "";
-    const abs = Math.abs(ms);
-    const totalSec = Math.floor(abs / 1000);
-    const h = Math.floor(totalSec / 3600);
-    const m = Math.floor((totalSec % 3600) / 60);
-    const s = totalSec % 60;
-    const ms3 = String(abs % 1000).padStart(3, "0");
-    const pad = (n: number) => String(n).padStart(2, "0");
-    if (abs >= 3_600_000) {
-      return `${sign}${pad(h)}:${pad(m)}:${pad(s)}`;
-    }
-    if (abs >= 60_000) {
-      return `${sign}${pad(m)}:${pad(s)}`;
-    }
-    return `${sign}${pad(s)}.${ms3}`;
-  };
-
   const isLocal = source === "local";
   const isFinal10 = remaining > 0 && remaining <= 10_000;
   const isFinal60 = remaining > 0 && remaining <= 60_000;
-  const isReached = remaining <= 0 && remaining > -10_000 && target !== null;
-  const isTomorrow = target
-    ? new Date(target).getDate() !== new Date(Clock.now()).getDate()
-    : false;
+  const isReached = remaining <= 0;
 
-  const countdownColor = isFinal10
+  const countdownColor = isFinal10 || isReached
     ? "text-landers-red"
     : isFinal60
     ? "text-landers-gold"
@@ -382,8 +432,8 @@ export default function ServerClockWidget() {
           : "border-border bg-surface"
       }`}
     >
-      {/* 11:00:00 이스터에그 */}
-      {target && synced && remaining <= 0 && remaining > -4000 && (
+      {/* 오픈 순간 이스터에그 */}
+      {synced && isReached && remaining > -4000 && (
         <div className="pointer-events-none fixed inset-0 z-50 overflow-hidden" aria-hidden="true">
           {Array.from({ length: 24 }, (_, i) => (
             <span
@@ -405,10 +455,10 @@ export default function ServerClockWidget() {
       )}
 
       {/* Header */}
-      <div className="mb-4 flex items-center justify-between gap-2">
-        <div className="flex min-w-0 flex-1 items-center gap-2">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex min-w-0 basis-full items-center gap-2 sm:flex-1 sm:basis-0">
           <span
-            className={`inline-block h-3 w-3 rounded-full ${
+            className={`inline-block h-3 w-3 shrink-0 rounded-full ${
               isLocal && synced ? "bg-landers-red" : "bg-success"
             }`}
           />
@@ -421,10 +471,7 @@ export default function ServerClockWidget() {
         <div className="flex flex-shrink-0 items-center gap-2">
           <div className="relative" ref={settingsBoxRef}>
             <button
-              onClick={() => {
-                ensureAudio();
-                setShowSettings((v) => !v);
-              }}
+              onClick={() => setShowSettings((v) => !v)}
               className={`flex items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-medium transition-all ${
                 settings.fiveMin || settings.oneMin || settings.tenSec
                   ? "border-landers-red text-landers-red"
@@ -449,7 +496,7 @@ export default function ServerClockWidget() {
                   선예매 알림 설정
                 </h4>
                 <p className="mb-3 text-xs text-text-muted">
-                  매일 오전 11시 (랜더스 선예매 오픈) 기준
+                  찜한 홈경기의 {getMembership(membership).label} 선예매 오픈 기준 (찜한 경기가 없으면 가장 가까운 홈경기)
                 </p>
                 <div className="space-y-2.5">
                   <label className="flex cursor-pointer items-center gap-2 text-sm text-text">
@@ -504,7 +551,6 @@ export default function ServerClockWidget() {
                 <div className="mt-3 border-t border-border pt-3">
                   <button
                     onClick={() => {
-                      ensureAudio();
                       requestNotification();
                       beep(900, 0.15, 0.35);
                     }}
@@ -522,18 +568,17 @@ export default function ServerClockWidget() {
               </>
             )}
           </div>
-          {pipSupported && (
-            <button
-              onClick={startPip}
-              className="flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-text-dim transition-all hover:border-landers-red hover:text-landers-red"
-              title="다른 창 위에 서버 시계 띄우기"
-            >
-              📌<span className="hidden sm:inline"> 띄우기</span>
-            </button>
-          )}
           <button
-            onClick={doSync}
+            onClick={togglePip}
+            className="flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-text-dim transition-all hover:border-landers-red hover:text-landers-red"
+            title="다른 창 위에 서버 시계와 카운트다운 띄우기"
+          >
+            📌 띄우기
+          </button>
+          <button
+            onClick={manualSync}
             disabled={syncing}
+            aria-label="수동 동기화"
             className="flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-text-dim transition-all hover:border-landers-red hover:text-landers-red disabled:opacity-50"
           >
             <svg
@@ -556,8 +601,23 @@ export default function ServerClockWidget() {
         </div>
       </div>
 
+      {/* PiP로 띄울 영상. display:none이면 재생되지 않는 브라우저가 있어 투명하게만 숨긴다 */}
+      <video
+        ref={pipVideoRef}
+        muted
+        playsInline
+        aria-hidden="true"
+        tabIndex={-1}
+        className="pointer-events-none absolute bottom-0 left-0 h-px w-px opacity-0"
+      />
+      {pipNotice && (
+        <p role="status" className="mb-4 rounded-lg bg-surface2 px-3 py-2 text-xs text-text-dim">
+          {pipNotice}
+        </p>
+      )}
+
       {/* Clock Display */}
-      {!synced || !time ? (
+      {!synced || time === null ? (
         <div className="space-y-3">
           <div className="h-6 w-32 animate-pulse rounded bg-surface2" />
           <div className="h-12 w-64 animate-pulse rounded bg-surface2" />
@@ -568,7 +628,7 @@ export default function ServerClockWidget() {
           <div className="font-mono text-lg text-text-dim mb-1">
             {formatTime(time).date}
           </div>
-          <div className="font-mono text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight text-text whitespace-nowrap">
+          <div className="font-mono text-[clamp(1.75rem,10vw,2.25rem)] sm:text-5xl md:text-6xl font-semibold tracking-tight text-text whitespace-nowrap">
             {formatTime(time).time}
             <span className="text-landers-red min-w-[4ch] inline-block">
               .{formatTime(time).ms}
@@ -597,20 +657,29 @@ export default function ServerClockWidget() {
                     {rtt}ms
                   </span>
                   <span className="text-[10px] text-text-muted">
-                    (±{Math.round(rtt / 2)}ms 오차)
+                    (±{errorMs}ms 오차)
                   </span>
                 </div>
               )}
             </div>
             <p className="text-xs text-text-muted">
-              ※ 6.5초마다 자동 재동기화 — 네트워크 RTT 절반 보정 적용
+              ※ 6~7초마다 자동 재동기화 — 최근 응답을 겹쳐 오차 범위를 좁힙니다
             </p>
           </div>
         </>
       )}
 
-      {/* 11시 선예매 카운트다운 */}
-      {target && synced && (
+      {/* 선예매 카운트다운 */}
+      {synced && !target && (
+        <div className="mt-5 rounded-xl border border-border bg-surface2 p-4 text-sm text-text-dim">
+          {scheduleLoading
+            ? "경기 일정 불러오는 중…"
+            : scheduleError
+            ? "경기 일정을 불러오지 못해 선예매 시각을 표시할 수 없습니다"
+            : "예정된 선예매가 없습니다"}
+        </div>
+      )}
+      {synced && target && time !== null && (
         <div
           className={`mt-5 rounded-xl border p-4 transition-all ${
             isReached
@@ -622,12 +691,12 @@ export default function ServerClockWidget() {
               : "border-border bg-surface2"
           }`}
         >
-          <div className="mb-1 flex items-center justify-between gap-2">
+          <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-medium text-text-dim">
-              🎫 다음 선예매 오픈 ({isTomorrow ? "내일" : "오늘"} 11:00)
-              {isReached ? " 도달 후 경과" : "까지"}
+              🎫 {target.title}
+              {isReached ? "" : "까지"}
             </span>
-            <div className="flex flex-wrap gap-1">
+            <div className="flex shrink-0 flex-wrap gap-1">
               {settings.fiveMin && (
                 <span className="rounded-full border border-border bg-surface px-2 py-0.5 text-[10px] text-text-muted">
                   5분
@@ -648,9 +717,15 @@ export default function ServerClockWidget() {
           <div
             className={`whitespace-nowrap font-countdown text-3xl font-bold tabular-nums tracking-wider sm:text-4xl ${countdownColor}`}
           >
-            {formatRemaining(remaining)}
+            {formatCountdown(target.openMs, time)}
           </div>
         </div>
+      )}
+
+      {synced && (
+        <p className="mt-3 text-xs text-text-muted">
+          {soundReady ? "🔊 알림 소리 켜짐" : "🔇 화면을 한 번 눌러야 소리가 납니다"}
+        </p>
       )}
     </div>
   );

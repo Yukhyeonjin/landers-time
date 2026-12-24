@@ -53,7 +53,7 @@ const jsonLd = {
           name: "SSG 랜더스 티켓 예매는 어디서 하나요?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "ticket.ssg.com 또는 SSG 랜더스 앱에서 예매할 수 있습니다. 멤버십 등급에 따라 경기 5~7일 전 선예매가 가능합니다.",
+            text: "SSG 랜더스 모바일 앱에서 예매합니다. 멤버십 등급에 따라 랜디·배티는 경기 7일 전, 푸리는 6일 전, 일반은 5일 전 오전 11시에 열립니다.",
           },
         },
         {
@@ -69,7 +69,7 @@ const jsonLd = {
           name: "SSG 랜더스 2026 멤버십 종류와 가격은?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "랜디(199,000원), 배티(99,000원), 푸리(50,000원), 일반(무료)이 있으며, 랜디·배티는 경기 7일 전, 푸리는 6일 전 선예매가 가능합니다.",
+            text: "랜디(199,000원), 배티(99,000원), 푸리(50,000원), 일반(무료)이 있으며, 예매는 랜디·배티가 경기 7일 전, 푸리가 6일 전, 일반이 5일 전 오전 11시에 열립니다.",
           },
         },
       ],
@@ -106,8 +106,8 @@ export default function Home() {
             </p>
           </div>
           <div className="flex shrink-0 items-end self-end">
-            <Bone className="-mr-1 w-11 -rotate-6 sm:w-12 md:w-20" />
-            <Mascot className="animate-bob w-24 sm:w-28 md:w-40" />
+            <Bone className="-mr-1 w-11 -rotate-6 max-[359px]:hidden sm:w-12 md:w-20" />
+            <Mascot className="animate-bob w-24 max-[359px]:w-12 sm:w-28 md:w-40" />
           </div>
         </div>
         {/* 그라운드 라인 */}
@@ -156,7 +156,7 @@ export default function Home() {
         <h2 className="mb-1 section-title font-display text-2xl text-text">
           나의 멤버십
         </h2>
-        <p className="mb-4 text-xs text-text-muted">멤버십 선예매는 현재 앱에서만 가능합니다</p>
+        <p className="mb-4 text-xs text-text-muted">예매는 SSG 랜더스 모바일 앱에서만 할 수 있고, 등급마다 열리는 날이 다릅니다</p>
         <UpcomingGames />
       </section>
 
@@ -208,15 +208,6 @@ export default function Home() {
             className="hover:text-landers-red transition-colors"
           >
             SSG 랜더스 공식
-          </a>
-          <span className="text-text-muted">|</span>
-          <a
-            href="https://ticket.ssg.com/ticket"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-landers-red transition-colors"
-          >
-            ticket.ssg.com
           </a>
           <span className="text-text-muted">|</span>
           <a
