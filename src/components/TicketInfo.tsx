@@ -42,18 +42,13 @@ export default function TicketInfo() {
 
   return (
     <div>
-      {/* 공식 예매 링크 */}
-      <div className="mb-4 rounded-2xl border border-border bg-surface p-6">
-        <p className="text-sm text-text-dim">공식 티켓 예매</p>
-        <a
-          href="https://ticket.ssg.com/ticket"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-1 block text-lg font-semibold text-landers-red hover:underline"
-        >
-          ticket.ssg.com/ticket
-        </a>
+      {/* 예매 방법 */}
+      <div className="mb-4 break-keep rounded-2xl border border-border bg-surface p-6">
+        <h3 className="text-lg font-semibold text-text">예매는 SSG 랜더스 모바일 앱에서</h3>
         <p className="mt-1 text-sm text-text-dim">
+          내 멤버십 등급의 오픈일 오전 11시에 앱에서 예매합니다. 랜디·배티는 경기 7일 전, 푸리는 6일 전, 일반은 5일 전에 열립니다.
+        </p>
+        <p className="mt-2 text-sm text-text-dim">
           문의 전화: 1577-3419
         </p>
       </div>
@@ -78,7 +73,7 @@ export default function TicketInfo() {
               : "bg-surface2 text-text-dim hover:text-text hover:bg-border"
           }`}
         >
-          멤버십 선예매
+          등급별 예매일
         </button>
       </div>
 
@@ -123,15 +118,15 @@ export default function TicketInfo() {
       {tab === "membership" && (
         <div className="overflow-hidden rounded-2xl border border-border bg-surface">
           <div className="border-b border-border px-6 py-3 bg-surface2">
-            <h3 className="font-semibold text-text">멤버십 등급별 선예매 안내</h3>
+            <h3 className="font-semibold text-text">멤버십 등급별 예매 안내</h3>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border text-text-dim">
-                  <th className="px-6 py-3 text-left font-medium">등급</th>
+                  <th className="whitespace-nowrap px-6 py-3 text-left font-medium">등급</th>
                   <th className="px-6 py-3 text-left font-medium">가격</th>
-                  <th className="px-6 py-3 text-left font-medium">선예매</th>
+                  <th className="px-6 py-3 text-left font-medium">예매 오픈</th>
                 </tr>
               </thead>
               <tbody>
@@ -140,13 +135,13 @@ export default function TicketInfo() {
                   ["랜디", "199,000원", "경기 7일 전 11:00"],
                   ["배티", "99,000원", "경기 7일 전 11:00"],
                   ["푸리", "50,000원", "경기 6일 전 11:00"],
-                  ["일반", "무료", "일반 예매와 동일"],
+                  ["일반", "무료", "경기 5일 전 11:00"],
                 ].map(([grade, price, open]) => (
                   <tr
                     key={grade}
                     className="border-b border-border last:border-0"
                   >
-                    <td className="px-6 py-3 font-semibold text-text">{grade}</td>
+                    <td className="whitespace-nowrap px-6 py-3 font-semibold text-text">{grade}</td>
                     <td className="px-6 py-3 text-text-dim">{price}</td>
                     <td className="px-6 py-3 text-text-dim">{open}</td>
                   </tr>
@@ -159,7 +154,7 @@ export default function TicketInfo() {
             <br />
             ※ 유료 멤버십 공통: 일반 입장 1시간 전 선입장 + 예매 수수료 면제
             <br />
-            ※ 멤버십 선예매는 현재 앱에서만 가능합니다
+            ※ 모든 등급의 예매는 모바일 앱에서만 가능합니다
             <br />
             ※ 정확한 일정은 구단 공식 공지 확인 필수
           </div>

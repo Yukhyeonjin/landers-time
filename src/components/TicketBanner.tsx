@@ -21,26 +21,7 @@ function openApp() {
 
 export default function TicketBanner() {
   return (
-    <div className="grid gap-4 md:grid-cols-3">
-      {/* 티켓 예매 */}
-      <div className="flex flex-col gap-2 rounded-2xl border border-border bg-surface p-5">
-        <div className="flex items-center gap-2">
-          <span className="text-2xl">🏟</span>
-          <span className="text-base font-semibold text-text">정규 입장권 예매</span>
-        </div>
-        <p className="text-sm text-text-dim">
-          ticket.ssg.com
-        </p>
-        <a
-          href="https://ticket.ssg.com/ticket"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-auto inline-flex w-fit items-center gap-1 rounded-lg bg-landers-red px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-landers-gold hover:text-text"
-        >
-          예매 사이트 열기 →
-        </a>
-      </div>
-
+    <div className="grid gap-4 md:grid-cols-2">
       {/* SSG 랜더스 앱 */}
       <div className="flex flex-col gap-2 rounded-2xl border border-border bg-surface p-5">
         <div className="flex items-center gap-2">
@@ -48,7 +29,7 @@ export default function TicketBanner() {
           <span className="text-base font-semibold text-text">SSG 랜더스 앱</span>
         </div>
         <p className="text-sm text-text-dim">
-          멤버십 가입 &amp; 선예매
+          멤버십 가입과 티켓 예매는 모두 이 앱에서 합니다
         </p>
         <button
           onClick={openApp}

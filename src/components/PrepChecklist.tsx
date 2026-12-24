@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 const STORAGE_KEY = "prepChecklist";
 
 const ITEMS = [
-  { id: "login", text: "SSG닷컴 회원가입 + 로그인 상태 유지" },
+  { id: "login", text: "SSG 랜더스 앱 로그인 상태 확인" },
   { id: "pay", text: "결제수단(카드·SSGPAY) 미리 등록" },
   { id: "app", text: "SSG 랜더스 앱 최신 버전 업데이트" },
   { id: "member", text: "멤버십 가입 — 인기 경기는 배티 이상 권장 (3월 말 마감)" },
@@ -13,7 +13,6 @@ const ITEMS = [
   { id: "clock", text: "이 페이지 서버 시각 + 🔔 알림 켜두기" },
   { id: "reaction", text: "⚡ 반응속도 측정해서 알림 보정하기" },
   { id: "practice", text: "🎮 티켓팅 연습 한 판 하고 손 풀기" },
-  { id: "cancel", text: "실패하면 자정 0시 10분 취소표 재도전 (앱+PC 동시 접속)" },
 ];
 
 export default function PrepChecklist() {

@@ -34,7 +34,7 @@ export default function Mascot({ className = "" }: { className?: string }) {
       {/* 빨간 캡 */}
       <path d="M34 52 Q34 24 62 24 Q90 24 90 52 Z" fill={RED} stroke={INK} strokeWidth="3" strokeLinejoin="round" />
       <circle cx="62" cy="24" r="3" fill="#fff" stroke={INK} strokeWidth="2" />
-      <path d="M58 44 L62 36 L66 44" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M56.5 32.5 H62.5 M59.5 32.5 V44.5 H67 V41" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
       <path d="M32 52 Q62 46 92 52 Q94 58 88 58 Q62 54 36 58 Q30 58 32 52 Z" fill={RED} stroke={INK} strokeWidth="3" strokeLinejoin="round" />
 
       {/* 얼굴: 진지한 눈썹 + 발그레 볼 */}
