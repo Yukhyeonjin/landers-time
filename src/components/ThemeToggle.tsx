@@ -2,25 +2,17 @@
 
 import { useEffect, useState } from "react";
 
-type Theme = "light" | "dark" | "system";
-
 export default function ThemeToggle() {
-  const [theme, setTheme] = useState<Theme>("system");
+  // 서버는 테마를 알 수 없으므로 첫 렌더는 라이트로 맞추고, 마운트 후 실제 테마를 읽는다
+  const [isDark, setIsDark] = useState(false);
 
   useEffect(() => {
     const stored = localStorage.getItem("theme");
-    if (stored === "dark" || stored === "light") {
-      setTheme(stored);
-    } else {
-      setTheme("system");
-    }
+    setIsDark(
+      stored === "dark" ||
+        (stored !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches),
+    );
   }, []);
-
-  const isDark =
-    theme === "dark" ||
-    (theme === "system" &&
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-color-scheme: dark)").matches);
 
   function toggle() {
     const html = document.documentElement;
@@ -28,12 +20,12 @@ export default function ThemeToggle() {
       html.classList.remove("dark");
       html.classList.add("light");
       localStorage.setItem("theme", "light");
-      setTheme("light");
+      setIsDark(false);
     } else {
       html.classList.add("dark");
       html.classList.remove("light");
       localStorage.setItem("theme", "dark");
-      setTheme("dark");
+      setIsDark(true);
     }
   }
 
